@@ -45,7 +45,7 @@ Closes #19
 ```
 
 8. At least one team member should review the Pull Request before it is merged.
-9. Once approved, merge the Pull Request into `main`.
+9. Merge the Pull Request into `main` after a team member approves it and the GitHub Actions `pytest` check passes. If the check fails, open its log from the Pull Request, fix the failure, and push the fix. Wait for the new check to pass before merging.
 10. Switch back to `main` locally and pull the latest changes before starting the next task.
 
 The `main` branch should always contain the latest reviewed and working version of the application. Direct development and commits on `main` should be avoided.
