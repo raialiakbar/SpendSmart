@@ -103,6 +103,46 @@ Optional environment variables:
 | `SECRET_KEY` | `dev` | Flask secret key for sessions |
 | `DATABASE_URL` | `sqlite:///spendsmart.db` | Database connection string |
 
+## Tests
+
+The tests use pytest and live in the `tests/` folder. Shared fixtures (app, test client, logged-in client) are in `tests/conftest.py`. Each test runs against a fresh in-memory SQLite database (`TestConfig` in `config.py`), so your real `instance/spendsmart.db` is never touched.
+
+With the virtual environment active, run all tests from the project folder:
+
+```bash
+python -m pytest
+```
+
+Useful variations:
+
+```bash
+python -m pytest -v                                   # show each test name
+python -m pytest tests/test_transactions.py           # run one file
+python -m pytest tests/test_transactions.py::test_add_expense_saves_for_current_user  # run one test
+python -m pytest -k expense                           # run tests whose name contains "expense"
+python -m pytest -x                                   # stop at the first failure
+```
+
+### Coverage
+
+Coverage reports use `pytest-cov`. If it is not installed yet, run `pip install pytest-cov`.
+
+Show coverage for the `app` package in the terminal, including the line numbers that are not covered:
+
+```bash
+python -m pytest --cov=app --cov-report=term-missing
+```
+
+Create an HTML report you can open in the browser:
+
+```bash
+python -m pytest --cov=app --cov-report=html
+```
+
+Then open `htmlcov/index.html`. The `htmlcov/` folder and the `.coverage` file are generated and should not be committed.
+
+The same `python -m pytest` command runs in GitHub Actions on every push and Pull Request (`.github/workflows/tests.yml`).
+
 ## Database Structure
 
 The database has two tables, defined in `app/models.py` with Flask-SQLAlchemy. Tables are created on startup with `db.create_all()`.
