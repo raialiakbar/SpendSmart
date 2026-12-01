@@ -1,8 +1,11 @@
+import csv
+import io
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from flask import (
     Blueprint,
+    Response,
     flash,
     redirect,
     render_template,
@@ -90,6 +93,45 @@ def list_transactions():
         "transactions.html",
         transactions=user_transactions,
         transaction_types=TRANSACTION_TYPES,
+    )
+
+
+def csv_safe(value):
+    # Stop spreadsheet apps from running text like "=SUM(...)" as a formula
+    text = "" if value is None else str(value)
+    if text.startswith(("=", "+", "-", "@")):
+        return "'" + text
+    return text
+
+
+@transactions.route("/export.csv")
+@login_required
+def export_csv():
+    user_transactions = (
+        Transaction.query.filter_by(user_id=session["user_id"])
+        .order_by(Transaction.date.desc(), Transaction.id.desc())
+        .all()
+    )
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["date", "type", "category", "amount", "currency", "description", "payment_method"])
+    for transaction in user_transactions:
+        writer.writerow([
+            transaction.date.isoformat(),
+            transaction.type,
+            transaction.category,
+            f"{transaction.amount:.2f}",
+            transaction.user.currency,
+            csv_safe(transaction.description),
+            transaction.payment_method or "",
+        ])
+
+    filename = f"spendsmart-transactions-{date.today().isoformat()}.csv"
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
     )
 
 
