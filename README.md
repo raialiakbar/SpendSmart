@@ -67,3 +67,77 @@ python run.py
 ```
 
 Then open http://127.0.0.1:5000. The SQLite database is created automatically in `instance/spendsmart.db`.
+
+## Features
+
+SpendSmart is a personal spending tracker. Every user has their own account and sees only their own data.
+
+**Accounts**
+
+- Register with a username, email and password. Username and email must be unique, and passwords are stored only as hashes.
+- Log in with either the username or the email address, and log out again.
+- The dashboard and all transaction pages require a login. Logged-out visitors are sent to the login page.
+
+**Transactions**
+
+- Add an expense or an income with an amount, a category, a date, an optional description and an optional payment method (cash, card or bank transfer).
+- See all your transactions in a list, newest first.
+- Edit or delete a transaction. Other users' transactions cannot be opened, edited or deleted (they return a 404 page).
+- Six predefined categories: Rent, Food, Transport, Shopping, Salary and Other.
+- Input is validated. The amount must be greater than 0 with at most two decimal places, the category must be one of the predefined ones, the date must be valid, and errors are shown as clear messages.
+
+**Dashboard**
+
+- Total income, total expenses, current balance, number of transactions and the top spending category.
+- Three charts (Chart.js, included locally in `app/static/js`): income vs. expenses, spending by category and monthly spending.
+- Amounts are shown in the user's currency (EUR by default).
+
+**Other**
+
+- A custom 404 page for unknown addresses.
+- Automated tests with pytest (login, transactions, data separation, categories).
+
+**Not included (optional extras from the backlog):** CSV export, budgets and budget warnings, recurring transactions and spending prediction.
+
+## Project Structure
+
+```text
+SpendSmart/
+├── app/                      The application package
+│   ├── __init__.py           App factory create_app(): loads config, creates tables, registers blueprints, 404 handler
+│   ├── auth.py               Register, login, logout and the login_required decorator
+│   ├── categories.py         The predefined category list (single source of truth)
+│   ├── dashboard.py          get_summary(): totals, balance, top category and chart data for one user
+│   ├── extensions.py         The shared Flask-SQLAlchemy object `db` (also turns on SQLite foreign keys)
+│   ├── models.py             Database models: User and Transaction
+│   ├── routes.py             Home page and dashboard routes
+│   ├── transactions.py       List, add, edit and delete transactions (only the user's own)
+│   ├── static/
+│   │   ├── css/              style.css (site styling) and dashboard.css (dashboard and charts)
+│   │   └── js/               chart.umd.min.js (Chart.js library) and charts.js (draws the three charts)
+│   └── templates/            HTML pages (Jinja): base layout, home, login, register, dashboard,
+│                             transactions list, transaction form and the 404 page
+├── tests/                    pytest tests; conftest.py holds shared fixtures and helpers
+├── .github/
+│   └── pull_request_template.md   Pre-filled description for new Pull Requests
+├── config.py                 Settings (secret key, database URL) and the test configuration
+├── pytest.ini                pytest settings
+├── requirements.txt          Python dependencies with pinned versions
+├── run.py                    Starts the development server (`python run.py`)
+├── LICENSE
+└── README.md                 This file
+```
+
+`instance/spendsmart.db` (the SQLite database) is created automatically on first start. It is not stored in Git.
+
+**Where to find things**
+
+| I want to change... | Look in |
+| --- | --- |
+| Login, registration or session handling | `app/auth.py` |
+| Database tables | `app/models.py` |
+| Categories | `app/categories.py` |
+| Add, edit or delete transactions, and their validation | `app/transactions.py` |
+| Dashboard numbers and chart data | `app/dashboard.py` |
+| How a page looks | `app/templates/` and `app/static/css/` |
+| Chart appearance | `app/static/js/charts.js` |
