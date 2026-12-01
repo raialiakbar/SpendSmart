@@ -60,6 +60,16 @@ source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+## Tests
+
+With the virtual environment activated, run the test suite from the project root.
+
+```bash
+python -m pytest
+```
+
+The Flask tests use an in-memory SQLite database.
+
 ## Run
 
 ```bash
