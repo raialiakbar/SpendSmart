@@ -9,6 +9,9 @@
       <div class="hero-actions">
         <a href="{{ url_for('transactions.add_transaction', type='expense') }}" class="btn btn-primary">Add expense</a>
         <a href="{{ url_for('transactions.add_transaction', type='income') }}" class="btn btn-outline">Add income</a>
+        {% if transactions %}
+        <a href="{{ url_for('transactions.export_csv') }}" class="btn btn-outline">Export CSV</a>
+        {% endif %}
       </div>
     </div>
 
