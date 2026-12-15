@@ -15,6 +15,19 @@
       </div>
     </div>
 
+    {% include "_warnings.html" %}
+    {% if schedules %}
+    <h2>Weekly transactions</h2>
+    <p>Editing or deleting an entry leaves its schedule unchanged.</p>
+    {% for schedule in schedules %}
+    <form class="plan-row" method="post" action="{{ url_for('transactions.stop_weekly', schedule_id=schedule.id) }}">
+      <strong>{{ transaction_types[schedule.type] }} · {{ schedule.description or schedule.category }}</strong>
+      <span>{{ '%.2f' % schedule.amount }} {{ spending.currency }} · Next {{ schedule.next_due.strftime('%d.%m.%Y') }}</span>
+      <button class="btn btn-outline">Stop repeating</button>
+    </form>
+    {% endfor %}
+    {% endif %}
+
     {% if transactions %}
     <div class="table-wrapper">
       <table class="transactions-table">

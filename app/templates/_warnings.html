@@ -1,0 +1,6 @@
+{% for item in spending.budgets if item.over > 0 %}
+<div class="alert alert-error" role="alert">
+  {{ item.budget.category or 'All categories' }} &mdash; Monthly budget exceeded by
+  {{ '%.2f' % item.over }} {{ spending.currency }} in {{ spending.month }}.
+</div>
+{% endfor %}

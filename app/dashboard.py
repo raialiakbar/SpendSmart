@@ -5,10 +5,13 @@ The route in routes.py only calls get_summary() and passes the result
 to the template.
 """
 
+from calendar import monthrange
+from datetime import date
 from collections import defaultdict
 from decimal import Decimal
 
-from app.models import Transaction
+from app.models import Budget, Transaction, User
+from app.extensions import db
 
 
 def get_summary(user_id):
@@ -62,6 +65,7 @@ def get_summary(user_id):
     }
 
     return {
+        "spending": monthly_spending(user_id, transactions),
         "total_income": total_income,
         "total_expenses": total_expenses,
         "balance": total_income - total_expenses,
@@ -71,4 +75,30 @@ def get_summary(user_id):
         "chart_data": chart_data,
         "category_chart_data": category_chart_data,
         "monthly_chart_data": monthly_chart_data,
+    }
+
+
+def monthly_spending(user_id, transactions, today=None):
+    today = today or date.today()
+    first = today.replace(day=1)
+    days = monthrange(today.year, today.month)[1]
+    totals = defaultdict(Decimal)
+    for entry in transactions:
+        if entry.type == "expense" and first <= entry.date <= today:
+            totals[""] += entry.amount
+            totals[entry.category] += entry.amount
+
+    budgets = Budget.query.filter_by(user_id=user_id).order_by(Budget.category).all()
+    return {
+        "month": today.strftime("%B %Y"),
+        "currency": db.session.get(User, user_id).currency,
+        "spent": totals[""],
+        "elapsed": today.day,
+        "days": days,
+        "estimate": (totals[""] * days / today.day).quantize(Decimal("0.01")),
+        "budgets": [
+            {"budget": budget, "spent": totals[budget.category],
+             "over": totals[budget.category] - budget.amount}
+            for budget in budgets
+        ],
     }

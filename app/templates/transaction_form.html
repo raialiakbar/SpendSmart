@@ -62,6 +62,19 @@
         </select>
       </div>
 
+      {% if request.endpoint == 'transactions.add_transaction' %}
+      <div class="form-group">
+        <label for="repeat">Repeat</label>
+        <select id="repeat" name="repeat">
+          <option value="">Once</option>
+          <option value="weekly" {% if form.get('repeat') == 'weekly' %}selected{% endif %}>Weekly</option>
+        </select>
+        <small>Weekly entries start on the selected date and catch up through today.</small>
+      </div>
+      {% else %}
+      <p>Changes apply only to this entry.</p>
+      {% endif %}
+
       <button type="submit" class="form-button">
         Save
       </button>

@@ -559,3 +559,17 @@ footer {
 .error-link:hover {
     text-decoration: underline;
 }
+
+.plan-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: baseline;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+
+.plan-row button {
+  align-self: flex-end;
+  cursor: pointer;
+}

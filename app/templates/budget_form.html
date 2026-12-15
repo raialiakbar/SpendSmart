@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Monthly budget - SpendSmart{% endblock %}
+{% block content %}
+<section class="form-section">
+  <div class="form-card">
+    <h1>Monthly budget</h1>
+    <p class="form-subtitle">Saving a limit replaces the previous amount for that category.</p>
+    <form method="post" action="{{ url_for('main.save_budget') }}">
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="">All categories</option>
+          {% for category in categories %}<option {% if request.form.get('category') == category %}selected{% endif %}>{{ category }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="amount">Monthly limit ({{ currency }})</label>
+        <input id="amount" name="amount" type="number" step="0.01" min="0.01" max="99999999.99" required>
+      </div>
+      <button class="form-button">Save budget</button>
+    </form>
+    <p class="form-link"><a href="{{ url_for('main.dashboard') }}">Back to dashboard</a></p>
+  </div>
+</section>
+{% endblock %}
