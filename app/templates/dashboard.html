@@ -7,6 +7,7 @@
 
 <section class="dashboard">
   <h1>Dashboard</h1>
+  {% include "_warnings.html" %}
 
   <div class="dashboard-grid">
     <div class="stat-card">
@@ -40,7 +41,28 @@
       <div class="stat-note">No expenses yet</div>
       {% endif %}
     </div>
+    <div class="stat-card">
+      <div class="stat-label">Estimated spending for {{ spending.month }}</div>
+      <div class="stat-value">{{ '%.2f' % spending.estimate }} {{ currency }}</div>
+      <div class="stat-note">
+        {{ '%.2f' % spending.spent }} {{ currency }} spent so far
+        ÷ {{ spending.elapsed }} days elapsed × {{ spending.days }} days this month
+      </div>
+    </div>
   </div>
+
+  <section class="chart-card">
+    <h2>Monthly budgets · {{ spending.month }}</h2>
+    <p class="stat-note">Limits reset each month. Save a new amount for the same category to update its limit.</p>
+    {% for item in spending.budgets %}
+    <form class="plan-row" method="post" action="{{ url_for('main.delete_budget', budget_id=item.budget.id) }}">
+      <strong>{{ item.budget.category or 'All categories' }}</strong>
+      <span>{{ '%.2f' % item.spent }} of {{ '%.2f' % item.budget.amount }} {{ currency }} spent</span>
+      <button class="btn btn-outline">Remove</button>
+    </form>
+    {% endfor %}
+    <a class="btn btn-primary" href="{{ url_for('main.save_budget') }}">Set monthly budget</a>
+  </section>
 
   <div class="charts-grid">
     <div class="chart-card">

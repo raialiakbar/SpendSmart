@@ -16,26 +16,19 @@ from flask import (
 
 from app.auth import login_required
 from app.extensions import db
-from app.models import CATEGORIES, PAYMENT_METHODS, TRANSACTION_TYPES, Transaction
+from app.models import CATEGORIES, PAYMENT_METHODS, TRANSACTION_TYPES, Transaction, WeeklySchedule
+from app.recurrence import post_due_transactions
+from app.dashboard import monthly_spending
 
 transactions = Blueprint("transactions", __name__, url_prefix="/transactions")
 
 
-def parse_transaction_form(form):
-    errors = []
-    data = {}
-
-    transaction_type = form.get("type", "expense")
-    if transaction_type not in TRANSACTION_TYPES:
-        errors.append("Please choose expense or income.")
-    else:
-        data["type"] = transaction_type
-
+def parse_amount(form, data, errors):
     raw_amount = form.get("amount", "").strip().replace(",", ".")
 
     if not raw_amount:
         errors.append("Please enter an amount.")
-    else: 
+    else:
         try:
             amount = Decimal(raw_amount)
             if not amount.is_finite():
@@ -50,6 +43,19 @@ def parse_transaction_form(form):
                 data["amount"] = amount
         except InvalidOperation:
             errors.append("Please enter a valid amount.")
+
+
+def parse_transaction_form(form):
+    errors = []
+    data = {}
+
+    transaction_type = form.get("type", "expense")
+    if transaction_type not in TRANSACTION_TYPES:
+        errors.append("Please choose expense or income.")
+    else:
+        data["type"] = transaction_type
+
+    parse_amount(form, data, errors)
 
     category = form.get("category", "").strip()
     if category not in CATEGORIES:
@@ -84,6 +90,7 @@ def parse_transaction_form(form):
 @transactions.route("/")
 @login_required
 def list_transactions():
+    post_due_transactions(session["user_id"])
     user_transactions = (
         Transaction.query.filter_by(user_id=session["user_id"])
         .order_by(Transaction.date.desc(), Transaction.id.desc())
@@ -92,6 +99,10 @@ def list_transactions():
     return render_template(
         "transactions.html",
         transactions=user_transactions,
+        schedules=WeeklySchedule.query.filter_by(user_id=session["user_id"]).order_by(
+            WeeklySchedule.next_due
+        ).all(),
+        spending=monthly_spending(session["user_id"], user_transactions),
         transaction_types=TRANSACTION_TYPES,
     )
 
@@ -107,6 +118,7 @@ def csv_safe(value):
 @transactions.route("/export.csv")
 @login_required
 def export_csv():
+    post_due_transactions(session["user_id"])
     user_transactions = (
         Transaction.query.filter_by(user_id=session["user_id"])
         .order_by(Transaction.date.desc(), Transaction.id.desc())
@@ -158,16 +170,24 @@ def add_transaction():
     if request.method == "POST":
         data, errors = parse_transaction_form(request.form)
 
+        weekly = request.form.get("repeat") == "weekly"
         if errors:
             for error in errors:
                 flash(error, "error")
             return render_form(request.form, "Add transaction", 400)
 
-        transaction = Transaction(user_id=session["user_id"], **data)
-        db.session.add(transaction)
+        if weekly:
+            start = data.pop("date")
+            db.session.add(WeeklySchedule(
+                user_id=session["user_id"], next_due=start, **data
+            ))
+            db.session.flush()
+            post_due_transactions(session["user_id"])
+            flash("Weekly schedule added.", "success")
+        else:
+            db.session.add(Transaction(user_id=session["user_id"], **data))
+            flash(f"{TRANSACTION_TYPES[data['type']]} added.", "success")
         db.session.commit()
-
-        flash(f"{TRANSACTION_TYPES[transaction.type]} added.", "success")
         return redirect(url_for("transactions.list_transactions"))
 
     transaction_type = request.args.get("type", "expense")
@@ -216,4 +236,16 @@ def delete_transaction(transaction_id):
     db.session.commit()
 
     flash("Transaction deleted.", "success")
+    return redirect(url_for("transactions.list_transactions"))
+
+
+@transactions.post("/weekly/<int:schedule_id>/stop")
+@login_required
+def stop_weekly(schedule_id):
+    schedule = WeeklySchedule.query.filter_by(
+        id=schedule_id, user_id=session["user_id"]
+    ).first_or_404()
+    db.session.delete(schedule)
+    db.session.commit()
+    flash("Weekly repeats stopped. Existing entries are unchanged.", "success")
     return redirect(url_for("transactions.list_transactions"))

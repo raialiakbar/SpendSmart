@@ -70,3 +70,30 @@ class Transaction(db.Model):
 
     def __repr__(self):
         return f"<Transaction {self.type} {self.amount}>"
+
+
+class Budget(db.Model):
+    __tablename__ = "budgets"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    category = db.Column(db.String(50), nullable=False)  # Empty means all categories
+    amount = db.Column(db.Numeric(10, 2), nullable=False)
+
+    __table_args__ = (
+        db.UniqueConstraint("user_id", "category"),
+        db.CheckConstraint("amount > 0"),
+    )
+
+
+class WeeklySchedule(db.Model):
+    __tablename__ = "weekly_schedules"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    next_due = db.Column(db.Date, nullable=False)
+    type = db.Column(db.String(10), nullable=False)
+    amount = db.Column(db.Numeric(10, 2), nullable=False)
+    category = db.Column(db.String(50), nullable=False)
+    description = db.Column(db.String(255))
+    payment_method = db.Column(db.String(20))
