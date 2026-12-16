@@ -1,5 +1,5 @@
 from decimal import Decimal
-
+import pytest
 from app.models import Transaction, User
 from tests.conftest import create_user, login
 
@@ -115,3 +115,43 @@ def test_cannot_edit_or_delete_other_users_transaction(app, client):
 
     with app.app_context():
         assert Transaction.query.one().amount == Decimal("99.00")
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {
+            "amount": "1.234",
+            "category": "Food",
+            "date": "2026-11-01",
+        },
+        {
+            "amount": "10",
+            "category": "Unknown",
+            "date": "2026-11-01",
+        },
+        {
+            "amount": "10",
+            "category": "Food",
+            "date": "invalid-date",
+        },
+        {
+            "amount": "10",
+            "category": "Food",
+            "date": "2026-11-01",
+            "payment_method": "crypto",
+        },
+    ],
+)
+def test_add_transaction_rejects_invalid_fields(
+    app, logged_in_client, data
+):
+    response = logged_in_client.post(
+        "/transactions/new",
+        data=data,
+    )
+
+    assert response.status_code == 400
+
+    with app.app_context():
+        assert Transaction.query.count() == 0
