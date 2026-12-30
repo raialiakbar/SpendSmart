@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}AI access - SpendSmart{% endblock %}
+{% block content %}
+<section class="transactions-section">
+  <h1>AI access</h1>
+  <p>Create a key to connect your own AI assistant to SpendSmart through MCP.
+    A key only reaches your own data, and you can revoke it at any time.</p>
+
+  {% if new_key %}
+  <div class="alert alert-success">
+    Your new key: <code class="key">{{ new_key }}</code><br>
+    Copy it now. It will not be shown again.
+  </div>
+  {% endif %}
+
+  <form class="form-card" method="post" style="margin: 24px 0;">
+    <div class="form-group">
+      <label for="name">Name</label>
+      <input id="name" name="name" placeholder="e.g. Claude on my laptop" maxlength="64" required>
+    </div>
+    <div class="form-group">
+      <label for="access">Access</label>
+      <select id="access" name="access">
+        <option value="read">Read only</option>
+        <option value="write">Read and write</option>
+      </select>
+    </div>
+    <button class="form-button">Create key</button>
+  </form>
+
+  {% if keys %}
+  <div class="table-wrapper">
+    <table class="transactions-table">
+      <thead>
+        <tr><th>Name</th><th>Access</th><th>Created</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for key in keys %}
+        <tr>
+          <td>{{ key.name }}</td>
+          <td>{{ 'Read and write' if key.can_write else 'Read only' }}</td>
+          <td>{{ key.created_at.strftime('%d.%m.%Y') }}</td>
+          <td class="actions">
+            <form method="post" action="{{ url_for('access_keys.revoke_key', key_id=key.id) }}"
+              onsubmit="return confirm('Revoke this key?');">
+              <button type="submit">Revoke</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

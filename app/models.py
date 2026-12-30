@@ -97,3 +97,16 @@ class WeeklySchedule(db.Model):
     category = db.Column(db.String(50), nullable=False)
     description = db.Column(db.String(255))
     payment_method = db.Column(db.String(20))
+
+
+class AccessKey(db.Model):
+    """Personal key for the MCP server."""
+
+    __tablename__ = "access_keys"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    name = db.Column(db.String(64), nullable=False)
+    key_hash = db.Column(db.String(64), unique=True, nullable=False)
+    can_write = db.Column(db.Boolean, nullable=False, default=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
