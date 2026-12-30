@@ -78,6 +78,7 @@ def get_summary(user_id):
         "total_expenses": total_expenses,
         "balance": total_income - total_expenses,
         "transaction_count": len(user_transactions),
+        "recent": sorted(user_transactions, key=lambda t: (t.date, t.id), reverse=True)[:6],
         "top_category": top_category,
         "top_category_total": top_category_total,
         "chart_data": chart_data,
