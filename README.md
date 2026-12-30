@@ -31,11 +31,41 @@ SpendSmart is a personal spending tracker. Every user has their own account and 
 
 **Not included (optional extras from the backlog):** CSV export, budgets and budget warnings, recurring transactions and spending prediction.
 
+## AI Assistant Access (MCP Server)
+
+Users can connect their own AI assistant to SpendSmart through [MCP](https://modelcontextprotocol.io), then ask things like "What is my balance?" or "Add 12.50 for lunch today".
+
+1. On the **AI access** page, the user creates a key, either *read only* or *read and write*. The key is shown once. The database stores only its SHA-256 hash.
+2. The AI app sends the key with every request (`Authorization: Bearer <key>`). The MCP server looks up the hash to find the user. Every tool works only on that user's data.
+3. Revoking the key on the AI access page cuts the assistant off immediately.
+
+| Tool | Needs write access | What it does |
+| --- | --- | --- |
+| `get_balance` | no | Balance, totals, spending this month and budgets |
+| `list_transactions` | no | The latest transactions |
+| `add_transaction` | yes | Add an expense or income, checked with the same rules as the web form |
+| `delete_transaction` | yes | Delete one transaction |
+
+Start the web app as usual, then the MCP server in a second terminal:
+
+```bash
+python mcp_server.py
+```
+
+It runs on `http://127.0.0.1:8001/mcp`. To connect Claude Code, for example:
+
+```bash
+claude mcp add --transport http spendsmart http://127.0.0.1:8001/mcp --header "Authorization: Bearer <your key>"
+```
+
+Other MCP apps (Cursor, VS Code and others) take the same URL and header.
+
 ## Project Structure
 
 ```text
 SpendSmart/
 ├── app/                      The application package
+│   ├── access_keys.py        AI access page: create and revoke keys for the MCP server
 │   ├── __init__.py           App factory create_app(): loads config, creates tables, registers blueprints, 404 handler
 │   ├── auth.py               Register, login, logout and the login_required decorator
 │   ├── categories.py         The predefined category list (single source of truth)
@@ -55,6 +85,7 @@ SpendSmart/
 ├── config.py                 Settings (secret key, database URL) and the test configuration
 ├── pytest.ini                pytest settings
 ├── requirements.txt          Python dependencies with pinned versions
+├── mcp_server.py             MCP server for AI assistants (`python mcp_server.py`)
 ├── run.py                    Starts the development server (`python run.py`)
 ├── LICENSE
 └── README.md                 This file
@@ -260,6 +291,17 @@ The database has two tables, defined in `app/models.py` with Flask-SQLAlchemy. T
 | `updated_at` | DateTime | Required, updated whenever the transaction changes (UTC) |
 
 Two check constraints protect the data: `type` must be `income` or `expense`, and `amount` must be positive.
+
+### `access_keys`
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | Integer | Primary key |
+| `user_id` | Integer | Required, foreign key to `users.id`, indexed |
+| `name` | String(64) | Required, chosen by the user |
+| `key_hash` | String(64) | Required, unique. SHA-256 of the key; the key itself is never stored |
+| `can_write` | Boolean | `False` = read only, `True` = read and write |
+| `created_at` | DateTime | Required (UTC) |
 
 ### Relationship
 
