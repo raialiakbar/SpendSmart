@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     {
                         label: "Income",
                         data: [chartData.income],
-                        backgroundColor: color("--text")
+                        backgroundColor: color("--primary")
                     },
                     {
                         label: "Expenses",

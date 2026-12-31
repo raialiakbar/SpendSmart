@@ -13,6 +13,7 @@
 
 .panel h2 a {
   color: var(--primary);
+  white-space: nowrap;
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -165,7 +166,10 @@ small,
 
 .rings strong {
   display: block;
+  overflow: hidden;
   font-size: 0.95rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .rings .spent {
@@ -273,15 +277,16 @@ small,
 }
 
 @media (max-width: 520px) {
+  /* Two budgets per row so names fit on one line and rows line up */
   .rings {
-    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 12px;
   }
 
   .ring {
-    width: 84px;
-    height: 84px;
-    font-size: 1rem;
+    width: 96px;
+    height: 96px;
+    font-size: 1.05rem;
   }
 }
 
