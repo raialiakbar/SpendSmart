@@ -9,7 +9,7 @@
   <div>
     <div class="wallet-card">
       <small>Current balance</small>
-      <strong>{{ "%.2f"|format(summary.balance) }} {{ currency }}</strong>
+      <strong>{{ '%.2f' % summary.balance }} <span>{{ currency }}</span></strong>
       <span class="chip"></span>
       <div class="card-foot">
         <span>{{ spending.month }}</span>
@@ -20,21 +20,21 @@
     <div class="tiles">
       <div class="tile">
         <small><span class="arrow in">↓</span>Income</small>
-        <strong>{{ "%.2f"|format(summary.total_income) }} {{ currency }}</strong>
+        <strong>{{ '%.2f' % summary.total_income }} {{ currency }}</strong>
       </div>
       <div class="tile">
         <small><span class="arrow out">↑</span>Expenses</small>
-        <strong>{{ "%.2f"|format(summary.total_expenses) }} {{ currency }}</strong>
+        <strong>{{ '%.2f' % summary.total_expenses }} {{ currency }}</strong>
       </div>
       <div class="tile">
-        <small>Forecast for {{ spending.month }}</small>
+        <small>Forecast</small>
         <strong>{{ '%.2f' % spending.estimate }} {{ currency }}</strong>
-        <small>{{ '%.2f' % spending.spent }} spent in {{ spending.elapsed }} of {{ spending.days }} days</small>
+        <small>{{ '%.2f' % spending.spent }} spent by day {{ spending.elapsed }} of {{ spending.days }}</small>
       </div>
       <div class="tile">
         <small>Top category</small>
         <strong>{{ summary.top_category or '–' }}</strong>
-        {% if summary.top_category %}<small>{{ "%.2f"|format(summary.top_category_total) }} {{ currency }} spent</small>{% endif %}
+        {% if summary.top_category %}<small>{{ '%.2f' % summary.top_category_total }} {{ currency }} spent</small>{% endif %}
       </div>
       <a class="btn" href="{{ url_for('transactions.add_transaction', type='expense') }}">+ Expense</a>
       <a class="btn btn-outline" href="{{ url_for('transactions.add_transaction', type='income') }}">+ Income</a>

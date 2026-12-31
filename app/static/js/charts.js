@@ -1,6 +1,12 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    // Chart colours come from the theme variables in style.css
+    const theme = getComputedStyle(document.documentElement);
+    const color = name => theme.getPropertyValue(name).trim();
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.color = color("--muted");
+
     // Income vs. Expenses chart
     const chartElement = document.getElementById("chart-data");
 
@@ -16,12 +22,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     {
                         label: "Income",
                         data: [chartData.income],
-                        backgroundColor: "#16a34a"
+                        backgroundColor: color("--good")
                     },
                     {
                         label: "Expenses",
                         data: [chartData.expenses],
-                        backgroundColor: "#dc2626"
+                        backgroundColor: color("--bad")
                     }
                 ]
             },
@@ -61,15 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     {
                         label: "Expenses",
                         data: categoryData.values,
-                        backgroundColor: [
-                            "#16a34a",
-                            "#2563eb",
-                            "#dc2626",
-                            "#eab308",
-                            "#9333ea",
-                            "#0891b2",
-                            "#f97316"
-                        ],
+                        backgroundColor: color("--chart").split(",").map(c => c.trim()),
                         borderWidth: 1
                     }
                 ]
@@ -101,8 +99,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     {
                         label: "Monthly Expenses",
                         data: monthlyData.values,
-                        borderColor: "#2563eb",
-                        backgroundColor: "rgba(37, 99, 235, 0.15)",
+                        borderColor: color("--primary"),
+                        backgroundColor: color("--primary") + "26",
                         borderWidth: 2,
                         tension: 0.3,
                         fill: true
