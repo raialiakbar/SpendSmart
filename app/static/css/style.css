@@ -409,6 +409,60 @@ footer {
   gap: 14px;
 }
 
+/* AI access page */
+.page-intro {
+  max-width: 620px;
+  margin: 8px 0 24px;
+  color: var(--muted);
+}
+
+.key-reveal {
+  margin-bottom: 20px;
+  padding: 22px 26px;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: #fff;
+  box-shadow: var(--card-shadow);
+}
+
+.key-reveal small {
+  display: block;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+}
+
+.key-reveal code {
+  display: block;
+  margin: 8px 0;
+  color: #e6c88a;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.key-form {
+  display: grid;
+  grid-template-columns: 1fr 220px auto;
+  gap: 0 12px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+.key-form .form-group {
+  margin-bottom: 0;
+}
+
+.key-form .btn {
+  height: 48px;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
 /* Phones */
 @media (max-width: 640px) {
   /* Phones: logo and Logout on top, page links as a full-width switch below */
@@ -437,6 +491,11 @@ footer {
     font-size: 0.9rem;
   }
 
+  .key-form {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
   .transactions-table thead {
     display: none;
   }
@@ -461,5 +520,32 @@ footer {
   .transactions-table td:nth-child(5) {
     grid-column: span 2;
     color: var(--muted);
+  }
+}
+
+/* Phones: each key as a small card, Revoke on the right */
+@media (max-width: 640px) {
+  .transactions-table.keys-table tr {
+    grid-template-columns: 1fr auto;
+  }
+
+  .transactions-table.keys-table td {
+    grid-column: 1;
+  }
+
+  .transactions-table.keys-table td:nth-child(2) {
+    display: block;
+    margin: 4px 0;
+  }
+
+  .transactions-table.keys-table td:nth-child(3) {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .transactions-table.keys-table td:last-child {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
   }
 }

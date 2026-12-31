@@ -3,17 +3,18 @@
 {% block content %}
 <section class="transactions-section">
   <h1>AI access</h1>
-  <p>Create a key to connect your own AI assistant to SpendSmart through MCP.
+  <p class="page-intro">Create a key to connect your own AI assistant to SpendSmart through MCP.
     A key only reaches your own data, and you can revoke it at any time.</p>
 
   {% if new_key %}
-  <div class="alert alert-success">
-    Your new key: <code class="key">{{ new_key }}</code><br>
-    Copy it now. It will not be shown again.
+  <div class="key-reveal">
+    <small>Your new key</small>
+    <code class="key">{{ new_key }}</code>
+    <small>Copy it now. It will not be shown again.</small>
   </div>
   {% endif %}
 
-  <form class="form-card" method="post" style="margin: 24px 0;">
+  <form class="panel key-form" method="post">
     <div class="form-group">
       <label for="name">Name</label>
       <input id="name" name="name" placeholder="e.g. Claude on my laptop" maxlength="64" required>
@@ -25,12 +26,12 @@
         <option value="write">Read and write</option>
       </select>
     </div>
-    <button class="form-button">Create key</button>
+    <button class="btn">Create key</button>
   </form>
 
   {% if keys %}
   <div class="table-wrapper">
-    <table class="transactions-table">
+    <table class="transactions-table keys-table">
       <thead>
         <tr><th>Name</th><th>Access</th><th>Created</th><th></th></tr>
       </thead>
@@ -38,7 +39,7 @@
         {% for key in keys %}
         <tr>
           <td>{{ key.name }}</td>
-          <td>{{ 'Read and write' if key.can_write else 'Read only' }}</td>
+          <td><span class="badge">{{ 'Read and write' if key.can_write else 'Read only' }}</span></td>
           <td>{{ key.created_at.strftime('%d.%m.%Y') }}</td>
           <td class="actions">
             <form method="post" action="{{ url_for('access_keys.revoke_key', key_id=key.id) }}"
@@ -51,6 +52,8 @@
       </tbody>
     </table>
   </div>
+  {% else %}
+  <p class="empty-state">No keys yet.</p>
   {% endif %}
 </section>
 {% endblock %}
