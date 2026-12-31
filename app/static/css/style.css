@@ -221,8 +221,11 @@ footer {
   font-size: 1.6rem;
 }
 
-.login-card > p,
-.register-subtitle,
+.login-card h1,
+.register-card h1 {
+  margin-bottom: 24px;
+}
+
 .form-subtitle,
 .error-description {
   color: var(--muted);
@@ -289,6 +292,7 @@ footer {
 .register-link,
 .form-link {
   margin-top: 20px;
+  color: var(--muted);
 }
 
 .login-link a,
