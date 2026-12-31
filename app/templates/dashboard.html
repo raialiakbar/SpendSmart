@@ -20,16 +20,16 @@
     <div class="tiles">
       <div class="tile">
         <small><span class="arrow in">↓</span>Income</small>
-        <strong>{{ '%.2f' % summary.total_income }} {{ currency }}</strong>
+        <strong>{{ '%.2f' % summary.total_income }} <span>{{ currency }}</span></strong>
       </div>
       <div class="tile">
         <small><span class="arrow out">↑</span>Expenses</small>
-        <strong>{{ '%.2f' % summary.total_expenses }} {{ currency }}</strong>
+        <strong>{{ '%.2f' % summary.total_expenses }} <span>{{ currency }}</span></strong>
       </div>
       <div class="tile">
         <small>Forecast</small>
-        <strong>{{ '%.2f' % spending.estimate }} {{ currency }}</strong>
-        <small>{{ '%.2f' % spending.spent }} spent by day {{ spending.elapsed }} of {{ spending.days }}</small>
+        <strong>{{ '%.2f' % spending.estimate }} <span>{{ currency }}</span></strong>
+        <small>Day {{ spending.elapsed }} of {{ spending.days }}</small>
       </div>
       <div class="tile">
         <small>Top category</small>

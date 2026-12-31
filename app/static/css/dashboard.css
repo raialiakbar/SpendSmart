@@ -29,9 +29,8 @@ small,
   font-size: 0.8rem;
 }
 
-/* Small uppercase labels above numbers */
-.wallet-card > small,
-.tile > small:first-child {
+/* Small uppercase label on the card */
+.wallet-card > small {
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -103,11 +102,21 @@ small,
   padding: 16px;
 }
 
+/* Tiles: label, number, note */
+.tile > small:first-child {
+  font-weight: 500;
+}
+
 .tile strong {
   display: block;
-  margin: 4px 0 2px;
-  font-size: 1.15rem;
-  letter-spacing: -0.02em;
+  margin: 2px 0;
+  font-size: 1.25rem;
+}
+
+.tile strong span {
+  color: var(--muted);
+  font-size: 0.65em;
+  font-weight: 500;
 }
 
 .arrow {
@@ -162,6 +171,17 @@ small,
 .rings strong {
   display: block;
   font-size: 0.95rem;
+}
+
+/* Budget warning: a quiet line under the rings */
+.panel .alert {
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--soft);
+  border-radius: 0;
+  background: none;
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
 .rings button {
