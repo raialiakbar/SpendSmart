@@ -25,17 +25,22 @@
 }
 
 body {
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
 
+/* One size for page titles and one for section titles, on every page */
 h1 {
-  font-size: 2rem;
+  font-size: 1.6rem;
   line-height: 1.2;
   letter-spacing: -0.03em;
+}
+
+h2 {
+  font-size: 1.05rem;
 }
 
 a {
@@ -134,7 +139,6 @@ footer {
 }
 
 .panel h2 {
-  font-size: 1.05rem;
   margin-bottom: 16px;
 }
 
@@ -213,12 +217,6 @@ footer {
   width: 100%;
   max-width: 440px;
   text-align: center;
-}
-
-.login-card h1,
-.register-card h1,
-.form-card h1 {
-  font-size: 1.6rem;
 }
 
 .login-card h1,
@@ -416,8 +414,9 @@ footer {
 
 .error-code {
   color: var(--primary);
-  font-weight: 700;
-  letter-spacing: 3px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 
 .error-actions {
