@@ -60,9 +60,9 @@ small,
 }
 
 .wallet-card strong span {
-  font-size: 0.55em;
+  font-size: 0.7em;
   font-weight: 600;
-  opacity: 0.7;
+  color: #e6c88a;
 }
 
 .chip {
