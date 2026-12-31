@@ -253,8 +253,16 @@ footer {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
-.form-group small {
+.form-group small,
+.form-note {
+  margin-top: 8px;
   color: var(--muted);
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.form-note {
+  margin: -4px 0 20px;
 }
 
 .login-button,
