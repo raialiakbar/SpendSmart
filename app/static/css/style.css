@@ -501,6 +501,31 @@ footer {
     padding: 12px 0;
   }
 
+  /* Add buttons share a row, Export CSV goes full width below */
+  .transactions-header .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .transactions-header .btn:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .transactions-header .btn {
+    padding: 12px 8px;
+    white-space: nowrap;
+  }
+
+  /* Home page buttons stacked at full width */
+  .hero .btn {
+    flex: 1 1 100%;
+  }
+
+  .transactions-table {
+    font-size: 0.9rem;
+  }
+
   .key-form {
     grid-template-columns: 1fr;
     gap: 14px;
