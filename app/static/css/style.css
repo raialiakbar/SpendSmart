@@ -72,7 +72,7 @@ select {
 }
 
 .nav-links,
-.nav-links form {
+.nav form {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -411,13 +411,29 @@ footer {
 
 /* Phones */
 @media (max-width: 640px) {
+  /* Phones: logo and Logout on top, page links as a full-width switch below */
   .nav-links {
-    width: 100%;
+    order: 1;
+    flex-basis: 100%;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--surface);
   }
 
-  .nav-links a,
+  .nav-links {
+    flex-wrap: nowrap;
+  }
+
+  .nav-links a {
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 0.9rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
   .logout-button {
-    padding: 6px 8px;
+    padding-right: 0;
     font-size: 0.9rem;
   }
 

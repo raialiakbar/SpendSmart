@@ -18,15 +18,17 @@
         <a href="{{ url_for('main.dashboard') }}" {{ active('main.dashboard') }}>Dashboard</a>
         <a href="{{ url_for('transactions.list_transactions') }}" {{ active('transactions.list_transactions') }}>Transactions</a>
         <a href="{{ url_for('access_keys.list_keys') }}" {{ active('access_keys.list_keys') }}>AI access</a>
-        <form method="POST" action="{{ url_for('auth.logout') }}">
-          <button type="submit" class="logout-button">Logout</button>
-        </form>
         {% else %}
         <a href="{{ url_for('main.index') }}" {{ active('main.index') }}>Home</a>
         <a href="{{ url_for('auth.login') }}" {{ active('auth.login') }}>Login</a>
         <a href="{{ url_for('auth.register') }}" {{ active('auth.register') }}>Register</a>
         {% endif %}
       </nav>
+      {% if session.get('user_id') %}
+      <form method="POST" action="{{ url_for('auth.logout') }}">
+        <button type="submit" class="logout-button">Logout</button>
+      </form>
+      {% endif %}
     </div>
   </header>
 
