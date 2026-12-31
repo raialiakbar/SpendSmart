@@ -168,6 +168,13 @@ small,
   font-size: 0.95rem;
 }
 
+.rings .spent {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 /* Budget warning: a quiet line under the rings */
 .panel .alert {
   margin: 0;

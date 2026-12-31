@@ -4,6 +4,8 @@
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{# Whole amounts without ".00", e.g. 2500 instead of 2500.00 #}
+{% macro amount(value) %}{{ ('%.2f' % value).replace('.00', '') }}{% endmacro %}
 
 <section class="dashboard">
   <div>
@@ -68,7 +70,8 @@
     <form method="post" action="{{ url_for('main.delete_budget', budget_id=item.budget.id) }}">
       <div class="ring {{ 'over' if item.over > 0 }}" style="--p: {{ [percent, 100]|min }}">{{ percent }}%</div>
       <strong>{{ item.budget.category or 'All categories' }}</strong>
-      <small>{{ '%.2f' % item.spent }} of {{ '%.2f' % item.budget.amount }} {{ currency }}</small>
+      <span class="spent">{{ amount(item.spent) }} €</span>
+      <small>of {{ amount(item.budget.amount) }} €</small>
       <button>Remove</button>
     </form>
     {% else %}
