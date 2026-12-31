@@ -179,6 +179,12 @@ small,
   font-weight: 500;
 }
 
+/* Several warnings: one divider above the list, not between lines */
+.panel .alert + .alert {
+  padding-top: 6px;
+  border-top: 0;
+}
+
 .rings button {
   margin-top: 4px;
   border: 0;
