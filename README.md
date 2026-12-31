@@ -29,8 +29,6 @@ SpendSmart is a personal spending tracker. Every user has their own account and 
 - A custom 404 page for unknown addresses.
 - Automated tests with pytest (login, transactions, data separation, categories).
 
-**Not included (optional extras from the backlog):** CSV export, budgets and budget warnings, recurring transactions and spending prediction.
-
 ## AI Assistant Access (MCP Server)
 
 Users can connect their own AI assistant to SpendSmart through [MCP](https://modelcontextprotocol.io), then ask things like "What is my balance?" or "Add 12.50 for lunch today".
