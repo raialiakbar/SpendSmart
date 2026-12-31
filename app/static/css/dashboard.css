@@ -3,11 +3,6 @@
   display: grid;
   grid-template-columns: 380px 1fr;
   gap: 24px;
-  align-items: start;
-}
-
-.dashboard .panel + .panel {
-  margin-top: 20px;
 }
 
 .panel h2 {
@@ -142,7 +137,7 @@ small,
 /* Budget rings */
 .rings {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
   gap: 20px;
   text-align: center;
   margin-bottom: 16px;
@@ -196,9 +191,6 @@ small,
 
 /* Recent activity */
 .activity {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px 28px;
   list-style: none;
 }
 
@@ -206,7 +198,7 @@ small,
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 0;
+  padding: 11px 0;
 }
 
 .activity div {
@@ -242,6 +234,11 @@ small,
   font-weight: 700;
 }
 
+/* Budgets: full-width row under the card and recent activity */
+.budgets-wide {
+  margin-top: 24px;
+}
+
 /* Charts */
 .charts-grid {
   display: grid;
@@ -263,10 +260,6 @@ small,
 }
 
 @media (max-width: 520px) {
-  .activity {
-    grid-template-columns: 1fr;
-  }
-
   .rings {
     grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
     gap: 10px;
@@ -278,3 +271,4 @@ small,
     font-size: 1rem;
   }
 }
+

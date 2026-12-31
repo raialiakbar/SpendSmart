@@ -41,44 +41,44 @@
     </div>
   </div>
 
-  <div>
-    <section class="panel">
-      <h2>Budgets · {{ spending.month }} <a href="{{ url_for('main.save_budget') }}">Set budget</a></h2>
-      <div class="rings">
-        {% for item in spending.budgets %}
-        {% set percent = (item.spent / item.budget.amount * 100)|round|int %}
-        <form method="post" action="{{ url_for('main.delete_budget', budget_id=item.budget.id) }}">
-          <div class="ring {{ 'over' if item.over > 0 }}" style="--p: {{ [percent, 100]|min }}">{{ percent }}%</div>
-          <strong>{{ item.budget.category or 'All categories' }}</strong>
-          <small>{{ '%.2f' % item.spent }} of {{ '%.2f' % item.budget.amount }} {{ currency }}</small>
-          <button>Remove</button>
-        </form>
-        {% else %}
-        <p class="muted">No budgets yet. Limits reset each month.</p>
-        {% endfor %}
-      </div>
-      {% include "_warnings.html" %}
-    </section>
-
-    <section class="panel">
-      <h2>Recent activity <a href="{{ url_for('transactions.list_transactions') }}">See all</a></h2>
-      <ul class="activity">
-        {% for entry in summary.recent %}
-        <li>
-          <span class="initial">{{ (entry.description or entry.category)[0]|upper }}</span>
-          <div>
-            <strong>{{ entry.description or entry.category }}</strong>
-            <small>{{ entry.category }} · {{ entry.date.strftime('%b %d') }}</small>
-          </div>
-          <span class="{{ entry.type }}">{{ '-' if entry.type == 'expense' else '+' }}{{ '%.2f' % entry.amount }}</span>
-        </li>
-        {% else %}
-        <li class="muted">No transactions yet.</li>
-        {% endfor %}
-      </ul>
-    </section>
-  </div>
+  <section class="panel">
+    <h2>Recent activity <a href="{{ url_for('transactions.list_transactions') }}">See all</a></h2>
+    <ul class="activity">
+      {% for entry in summary.recent %}
+      <li>
+        <span class="initial">{{ (entry.description or entry.category)[0]|upper }}</span>
+        <div>
+          <strong>{{ entry.description or entry.category }}</strong>
+          <small>{{ entry.category }} · {{ entry.date.strftime('%b %d') }}</small>
+        </div>
+        <span class="{{ entry.type }}">{{ '-' if entry.type == 'expense' else '+' }}{{ '%.2f' % entry.amount }}</span>
+      </li>
+      {% else %}
+      <li class="muted">No transactions yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
 </section>
+
+<section class="panel budgets-wide">
+  <h2>Budgets · {{ spending.month }} <a href="{{ url_for('main.save_budget') }}">Set budget</a></h2>
+  <div class="rings">
+    {% for item in spending.budgets %}
+    {% set percent = (item.spent / item.budget.amount * 100)|round|int %}
+    <form method="post" action="{{ url_for('main.delete_budget', budget_id=item.budget.id) }}">
+      <div class="ring {{ 'over' if item.over > 0 }}" style="--p: {{ [percent, 100]|min }}">{{ percent }}%</div>
+      <strong>{{ item.budget.category or 'All categories' }}</strong>
+      <small>{{ '%.2f' % item.spent }} of {{ '%.2f' % item.budget.amount }} {{ currency }}</small>
+      <button>Remove</button>
+    </form>
+    {% else %}
+    <p class="muted">No budgets yet. Limits reset each month.</p>
+    {% endfor %}
+  </div>
+  {% include "_warnings.html" %}
+</section>
+
+
 
 <div class="charts-grid">
   <section class="panel">
