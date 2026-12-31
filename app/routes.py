@@ -13,6 +13,9 @@ main = Blueprint("main", __name__)
 
 @main.route("/")
 def index():
+    # Logged-in users go straight to their dashboard
+    if session.get("user_id") and db.session.get(User, session["user_id"]):
+        return redirect(url_for("main.dashboard"))
     return render_template("index.html")
 
 

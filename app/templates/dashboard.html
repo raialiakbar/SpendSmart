@@ -4,106 +4,110 @@
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{# Whole amounts without ".00", e.g. 2500 instead of 2500.00 #}
+{% macro amount(value) %}{{ ('%.2f' % value).replace('.00', '') }}{% endmacro %}
 
 <section class="dashboard">
-  <h1>Dashboard</h1>
-  {% include "_warnings.html" %}
-
-  <div class="dashboard-grid">
-    <div class="stat-card">
-      <div class="stat-label">Total income</div>
-      <div class="stat-value stat-income">{{ "%.2f"|format(summary.total_income) }} {{ currency }}</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-label">Total expenses</div>
-      <div class="stat-value stat-expense">{{ "%.2f"|format(summary.total_expenses) }} {{ currency }}</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-label">Current balance</div>
-      <div class="stat-value">{{ "%.2f"|format(summary.balance) }} {{ currency }}</div>
-      <div class="stat-note">Income minus expenses</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-label">Number of transactions</div>
-      <div class="stat-value">{{ summary.transaction_count }}</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-label">Top spending category</div>
-      {% if summary.top_category %}
-      <div class="stat-value">{{ summary.top_category }}</div>
-      <div class="stat-note">{{ "%.2f"|format(summary.top_category_total) }} {{ currency }} spent</div>
-      {% else %}
-      <div class="stat-value">&ndash;</div>
-      <div class="stat-note">No expenses yet</div>
-      {% endif %}
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Estimated spending for {{ spending.month }}</div>
-      <div class="stat-value">{{ '%.2f' % spending.estimate }} {{ currency }}</div>
-      <div class="stat-note">
-        {{ '%.2f' % spending.spent }} {{ currency }} spent so far
-        ÷ {{ spending.elapsed }} days elapsed × {{ spending.days }} days this month
+  <div>
+    <div class="wallet-card">
+      <small>Current balance</small>
+      <strong>{{ '%.2f' % summary.balance }} <span>€</span></strong>
+      <span class="chip"></span>
+      <div class="card-foot">
+        <span>{{ spending.month }}</span>
+        <span>{{ summary.transaction_count }} transaction{{ '' if summary.transaction_count == 1 else 's' }}</span>
       </div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile">
+        <small><span class="arrow in">↓</span>Income</small>
+        <strong>{{ '%.2f' % summary.total_income }} <span>{{ currency }}</span></strong>
+      </div>
+      <div class="tile">
+        <small><span class="arrow out">↑</span>Expenses</small>
+        <strong>{{ '%.2f' % summary.total_expenses }} <span>{{ currency }}</span></strong>
+      </div>
+      <div class="tile">
+        <small>Forecast</small>
+        <strong>{{ '%.2f' % spending.estimate }} <span>{{ currency }}</span></strong>
+        <small>Day {{ spending.elapsed }} of {{ spending.days }}</small>
+      </div>
+      <div class="tile">
+        <small>Top category</small>
+        <strong>{{ summary.top_category or '–' }}</strong>
+        {% if summary.top_category %}<small>{{ '%.2f' % summary.top_category_total }} {{ currency }} spent</small>{% endif %}
+      </div>
+      <a class="btn" href="{{ url_for('transactions.add_transaction', type='expense') }}">+ Expense</a>
+      <a class="btn btn-outline" href="{{ url_for('transactions.add_transaction', type='income') }}">+ Income</a>
     </div>
   </div>
 
-  <section class="chart-card">
-    <h2>Monthly budgets · {{ spending.month }}</h2>
-    <p class="stat-note">Limits reset each month. Save a new amount for the same category to update its limit.</p>
+  <section class="panel">
+    <h2>Recent activity <a href="{{ url_for('transactions.list_transactions') }}">See all</a></h2>
+    <ul class="activity">
+      {% for entry in summary.recent %}
+      <li>
+        <span class="initial">{{ (entry.description or entry.category)[0]|upper }}</span>
+        <div>
+          <strong>{{ entry.description or entry.category }}</strong>
+          <small>{{ entry.category }} · {{ entry.date.strftime('%b %d') }}</small>
+        </div>
+        <span class="{{ entry.type }}">{{ '-' if entry.type == 'expense' else '+' }}{{ '%.2f' % entry.amount }}</span>
+      </li>
+      {% else %}
+      <li class="muted">No transactions yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</section>
+
+<section class="panel budgets-wide">
+  <h2>Budgets · {{ spending.month }} <a href="{{ url_for('main.save_budget') }}">Set budget</a></h2>
+  <div class="rings">
     {% for item in spending.budgets %}
-    <form class="plan-row" method="post" action="{{ url_for('main.delete_budget', budget_id=item.budget.id) }}">
+    {% set percent = (item.spent / item.budget.amount * 100)|round|int %}
+    <form method="post" action="{{ url_for('main.delete_budget', budget_id=item.budget.id) }}">
+      <div class="ring {{ 'over' if item.over > 0 }}" style="--p: {{ [percent, 100]|min }}">{{ percent }}%</div>
       <strong>{{ item.budget.category or 'All categories' }}</strong>
-      <span>{{ '%.2f' % item.spent }} of {{ '%.2f' % item.budget.amount }} {{ currency }} spent</span>
-      <button class="btn btn-outline">Remove</button>
+      <span class="spent">{{ amount(item.spent) }} €</span>
+      <small>of {{ amount(item.budget.amount) }} €</small>
+      <button>Remove</button>
     </form>
+    {% else %}
+    <p class="muted">No budgets yet. Limits reset each month.</p>
     {% endfor %}
-    <a class="btn btn-primary" href="{{ url_for('main.save_budget') }}">Set monthly budget</a>
+  </div>
+  {% include "_warnings.html" %}
+</section>
+
+
+
+<div class="charts-grid">
+  <section class="panel">
+    <h2>Income vs. Expenses</h2>
+    <script id="chart-data" type="application/json" data-currency="{{ currency }}">
+      {{ summary.chart_data | tojson }}
+    </script>
+    <div class="chart-container"><canvas id="incomeExpenseChart"></canvas></div>
   </section>
 
-  <div class="charts-grid">
-    <div class="chart-card">
-      <h2>Income vs. Expenses</h2>
+  <section class="panel">
+    <h2>Spending by Category</h2>
+    <script id="category-chart-data" type="application/json">
+      {{ summary.category_chart_data | tojson }}
+    </script>
+    <div class="chart-container"><canvas id="categoryChart"></canvas></div>
+  </section>
 
-      <script id="chart-data" type="application/json" data-currency="{{ currency }}">
-        {{ summary.chart_data | tojson }}
-      </script>
-
-      <div class="chart-container">
-        <canvas id="incomeExpenseChart"></canvas>
-      </div>
-    </div>
-
-    <div class="chart-card">
-      <h2>Spending by Category</h2>
-
-      <script id="category-chart-data" type="application/json">
-          {{ summary.category_chart_data | tojson }}
-      </script>
-
-      <div class="chart-container">
-        <canvas id="categoryChart"></canvas>
-      </div>
-    </div>
-
-    <div class="chart-card">
-      <h2>Monthly Spending</h2>
-
-      <script id="monthly-chart-data" type="application/json" data-currency="{{ currency }}">
-          {{ summary.monthly_chart_data | tojson }}
-      </script>
-
-      <div class="chart-container">
-        <canvas id="monthlySpendingChart"></canvas>
-      </div>
-    </div>
-
-  </div>
-
-</section>
+  <section class="panel">
+    <h2>Monthly Spending</h2>
+    <script id="monthly-chart-data" type="application/json" data-currency="{{ currency }}">
+      {{ summary.monthly_chart_data | tojson }}
+    </script>
+    <div class="chart-container"><canvas id="monthlySpendingChart"></canvas></div>
+  </section>
+</div>
 
 <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
